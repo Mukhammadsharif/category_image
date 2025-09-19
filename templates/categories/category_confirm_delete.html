@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Удалить категорию - Category Management{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-red-600 mb-2">
+            <i class="fas fa-exclamation-triangle mr-2"></i>Удалить категорию
+        </h1>
+        <p class="text-gray-600">Подтвердите удаление категории</p>
+    </div>
+
+    <!-- Navigation -->
+    <div class="mb-6">
+        <a href="{% url 'category_detail' object.pk %}" class="text-blue-600 hover:text-blue-800">
+            <i class="fas fa-arrow-left mr-1"></i>Назад к категории
+        </a>
+    </div>
+
+    <!-- Warning Card -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-start space-x-4">
+            <div class="flex-shrink-0">
+                <i class="fas fa-exclamation-triangle text-red-500 text-3xl"></i>
+            </div>
+            <div class="flex-1">
+                <h3 class="text-lg font-medium text-gray-900 mb-2">
+                    Вы уверены, что хотите удалить категорию "{{ object.name }}"?
+                </h3>
+                <div class="text-gray-600 mb-4">
+                    <p class="mb-2">Это действие нельзя отменить. При удалении категории:</p>
+                    <ul class="list-disc list-inside space-y-1 text-sm">
+                        <li>Категория будет удалена навсегда</li>
+                        <li>Все изображения категории ({{ object.images.count }} шт.) будут удалены</li>
+                        <li>Файлы изображений будут удалены с сервера</li>
+                    </ul>
+                </div>
+
+                {% if object.images.count > 0 %}
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-md p-3 mb-4">
+                        <div class="flex">
+                            <i class="fas fa-exclamation-triangle text-yellow-400 mr-2 mt-0.5"></i>
+                            <div class="text-sm text-yellow-800">
+                                <strong>Внимание:</strong> В этой категории {{ object.images.count }} изображений, которые также будут удалены.
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <form method="post" class="flex space-x-4">
+                    {% csrf_token %}
+                    <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-md font-medium transition duration-200">
+                        <i class="fas fa-trash mr-2"></i>Да, удалить категорию
+                    </button>
+                    <a href="{% url 'category_detail' object.pk %}"
+                       class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-6 py-3 rounded-md font-medium transition duration-200">
+                        <i class="fas fa-times mr-2"></i>Отмена
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Info -->
+    <div class="mt-6 bg-gray-50 rounded-lg p-4">
+        <h4 class="font-medium text-gray-900 mb-2">Информация о категории:</h4>
+        <div class="text-sm text-gray-600 space-y-1">
+            <p><strong>Название:</strong> {{ object.name }}</p>
+            <p><strong>Описание:</strong> {{ object.description|default:"Не указано" }}</p>
+            <p><strong>Создано:</strong> {{ object.created_at|date:"d.m.Y H:i" }}</p>
+            <p><strong>Изображений:</strong> {{ object.images.count }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

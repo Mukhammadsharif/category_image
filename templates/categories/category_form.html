@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if object %}Редактировать категорию{% else %}Создать категорию{% endif %} - Category Management
+{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">
+            {% if object %}
+                <i class="fas fa-edit mr-2 text-yellow-600"></i>Редактировать категорию
+            {% else %}
+                <i class="fas fa-plus mr-2 text-green-600"></i>Создать категорию
+            {% endif %}
+        </h1>
+        <p class="text-gray-600">
+            {% if object %}
+                Внесите изменения в категорию "{{ object.name }}"
+            {% else %}
+                Заполните форму для создания новой категории
+            {% endif %}
+        </p>
+    </div>
+
+    <!-- Navigation -->
+    <div class="mb-6">
+        <a href="{% if object %}{% url 'category_detail' object.pk %}{% else %}{% url 'category_list' %}{% endif %}"
+           class="text-blue-600 hover:text-blue-800">
+            <i class="fas fa-arrow-left mr-1"></i>
+            {% if object %}Назад к категории{% else %}Назад к списку{% endif %}
+        </a>
+    </div>
+
+    <!-- Form -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+
+            <div>
+                <label for="{{ form.name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-tag mr-1"></i>Название категории
+                </label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                    <div class="mt-1 text-sm text-red-600">
+                        {% for error in form.name.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div>
+                <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-align-left mr-1"></i>Описание
+                </label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    <div class="mt-1 text-sm text-red-600">
+                        {% for error in form.description.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="flex space-x-4 pt-4">
+                <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-md font-medium transition duration-200">
+                    <i class="fas fa-save mr-2"></i>
+                    {% if object %}Сохранить изменения{% else %}Создать категорию{% endif %}
+                </button>
+                <a href="{% if object %}{% url 'category_detail' object.pk %}{% else %}{% url 'category_list' %}{% endif %}"
+                   class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 text-center py-3 px-6 rounded-md font-medium transition duration-200">
+                    <i class="fas fa-times mr-2"></i>Отмена
+                </a>
+            </div>
+        </form>
+    </div>
+
+    {% if object %}
+        <!-- Additional Actions -->
+        <div class="mt-6 bg-gray-50 rounded-lg p-4">
+            <h3 class="text-lg font-medium text-gray-900 mb-3">
+                <i class="fas fa-cogs mr-2"></i>Дополнительные действия
+            </h3>
+            <div class="flex space-x-4">
+                <a href="{% url 'upload_images' object.pk %}"
+                   class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-200">
+                    <i class="fas fa-upload mr-1"></i>Загрузить изображения
+                </a>
+                <a href="{% url 'category_delete' object.pk %}"
+                   class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-200">
+                    <i class="fas fa-trash mr-1"></i>Удалить категорию
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Категории - Category Management{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <div class="flex justify-between items-center">
+        <h1 class="text-3xl font-bold text-gray-900">
+            <i class="fas fa-folder mr-2 text-blue-600"></i>Категории
+        </h1>
+        <a href="{% url 'category_create' %}" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition duration-200">
+            <i class="fas fa-plus mr-2"></i>Добавить категорию
+        </a>
+    </div>
+    <p class="text-gray-600 mt-2">Управление категориями и их изображениями</p>
+</div>
+
+{% if categories %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for category in categories %}
+            <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition duration-200">
+                {% if category.images.first %}
+                    <div class="h-48 bg-gray-200 rounded-t-lg overflow-hidden">
+                        <img src="{{ category.images.first.image.url }}" alt="{{ category.name }}"
+                             class="w-full h-full object-cover">
+                    </div>
+                {% else %}
+                    <div class="h-48 bg-gray-200 rounded-t-lg flex items-center justify-center">
+                        <i class="fas fa-image text-gray-400 text-4xl"></i>
+                    </div>
+                {% endif %}
+
+                <div class="p-6">
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">{{ category.name }}</h3>
+                    <p class="text-gray-600 mb-4">{{ category.description|truncatewords:15 }}</p>
+
+                    <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                        <span>
+                            <i class="fas fa-images mr-1"></i>
+                            {{ category.images.count }} изображений
+                        </span>
+                        <span>
+                            <i class="fas fa-calendar mr-1"></i>
+                            {{ category.created_at|date:"d.m.Y" }}
+                        </span>
+                    </div>
+
+                    <div class="flex space-x-2">
+                        <a href="{% url 'category_detail' category.pk %}"
+                           class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-center py-2 px-4 rounded-md text-sm font-medium transition duration-200">
+                            <i class="fas fa-eye mr-1"></i>Просмотр
+                        </a>
+                        <a href="{% url 'category_update' category.pk %}"
+                           class="bg-yellow-500 hover:bg-yellow-600 text-white py-2 px-3 rounded-md text-sm transition duration-200">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{% url 'category_delete' category.pk %}"
+                           class="bg-red-500 hover:bg-red-600 text-white py-2 px-3 rounded-md text-sm transition duration-200">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+        <div class="mt-8 flex justify-center">
+            <nav class="flex space-x-2">
+                {% if page_obj.has_previous %}
+                    <a href="?page=1" class="px-3 py-2 bg-white border border-gray-300 rounded-md hover:bg-gray-50">Первая</a>
+                    <a href="?page={{ page_obj.previous_page_number }}" class="px-3 py-2 bg-white border border-gray-300 rounded-md hover:bg-gray-50">Предыдущая</a>
+                {% endif %}
+
+                <span class="px-3 py-2 bg-blue-600 text-white rounded-md">
+                    {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}" class="px-3 py-2 bg-white border border-gray-300 rounded-md hover:bg-gray-50">Следующая</a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}" class="px-3 py-2 bg-white border border-gray-300 rounded-md hover:bg-gray-50">Последняя</a>
+                {% endif %}
+            </nav>
+        </div>
+    {% endif %}
+{% else %}
+    <div class="text-center py-12">
+        <i class="fas fa-folder-open text-gray-400 text-6xl mb-4"></i>
+        <h3 class="text-xl font-medium text-gray-900 mb-2">Категории не найдены</h3>
+        <p class="text-gray-600 mb-6">Создайте первую категорию, чтобы начать работу</p>
+        <a href="{% url 'category_create' %}" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition duration-200">
+            <i class="fas fa-plus mr-2"></i>Создать категорию
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

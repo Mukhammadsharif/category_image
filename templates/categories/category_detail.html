@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.name }} - Category Management{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <div class="flex justify-between items-start">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ category.name }}</h1>
+            <p class="text-gray-600">{{ category.description }}</p>
+            <div class="flex items-center space-x-4 mt-4 text-sm text-gray-500">
+                <span>
+                    <i class="fas fa-images mr-1"></i>
+                    {{ category.images.count }} изображений
+                </span>
+                <span>
+                    <i class="fas fa-calendar mr-1"></i>
+                    Создано: {{ category.created_at|date:"d.m.Y H:i" }}
+                </span>
+                <span>
+                    <i class="fas fa-edit mr-1"></i>
+                    Обновлено: {{ category.updated_at|date:"d.m.Y H:i" }}
+                </span>
+            </div>
+        </div>
+        <div class="flex space-x-2">
+            <a href="{% url 'upload_images' category.pk %}"
+               class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-200">
+                <i class="fas fa-upload mr-1"></i>Загрузить изображения
+            </a>
+            <a href="{% url 'category_update' category.pk %}"
+               class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-200">
+                <i class="fas fa-edit mr-1"></i>Редактировать
+            </a>
+            <a href="{% url 'category_delete' category.pk %}"
+               class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-200">
+                <i class="fas fa-trash mr-1"></i>Удалить
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Navigation -->
+<div class="mb-6">
+    <a href="{% url 'category_list' %}" class="text-blue-600 hover:text-blue-800">
+        <i class="fas fa-arrow-left mr-1"></i>Назад к категориям
+    </a>
+</div>
+
+<!-- Images Gallery -->
+{% if category.images.all %}
+    <div class="mb-6">
+        <h2 class="text-2xl font-semibold text-gray-900 mb-4">
+            <i class="fas fa-images mr-2 text-blue-600"></i>Изображения категории
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {% for image in category.images.all %}
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition duration-200">
+                    <div class="aspect-square bg-gray-200 overflow-hidden">
+                        <img src="{{ image.image.url }}" alt="{{ image.title }}"
+                             class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-200"
+                             onclick="openModal('{{ image.image.url }}', '{{ image.title }}')">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium text-gray-900 mb-2">{{ image.title|default:"Без названия" }}</h3>
+                        <p class="text-xs text-gray-500 mb-3">{{ image.uploaded_at|date:"d.m.Y H:i" }}</p>
+                        <div class="flex space-x-2">
+                            <a href="{% url 'download_image' image.pk %}"
+                               class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-center py-1 px-2 rounded text-xs font-medium transition duration-200">
+                                <i class="fas fa-download mr-1"></i>Скачать
+                            </a>
+                            <a href="{% url 'delete_image' image.pk %}"
+                               class="bg-red-500 hover:bg-red-600 text-white py-1 px-2 rounded text-xs transition duration-200">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% else %}
+    <div class="text-center py-12 bg-white rounded-lg shadow-md">
+        <i class="fas fa-image text-gray-400 text-6xl mb-4"></i>
+        <h3 class="text-xl font-medium text-gray-900 mb-2">Изображения не найдены</h3>
+        <p class="text-gray-600 mb-6">Загрузите первое изображение для этой категории</p>
+        <a href="{% url 'upload_images' category.pk %}" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium transition duration-200">
+            <i class="fas fa-upload mr-2"></i>Загрузить изображения
+        </a>
+    </div>
+{% endif %}
+
+<!-- Image Modal -->
+<div id="imageModal" class="fixed inset-0 bg-black bg-opacity-75 hidden z-50 flex items-center justify-center p-4">
+    <div class="max-w-4xl max-h-full bg-white rounded-lg overflow-hidden">
+        <div class="flex justify-between items-center p-4 border-b">
+            <h3 id="modalTitle" class="text-lg font-medium text-gray-900"></h3>
+            <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="p-4">
+            <img id="modalImage" src="" alt="" class="max-w-full max-h-96 mx-auto">
+        </div>
+    </div>
+</div>
+
+<script>
+function openModal(imageSrc, imageTitle) {
+    document.getElementById('modalImage').src = imageSrc;
+    document.getElementById('modalTitle').textContent = imageTitle || 'Изображение';
+    document.getElementById('imageModal').classList.remove('hidden');
+}
+
+function closeModal() {
+    document.getElementById('imageModal').classList.add('hidden');
+}
+
+// Close modal on escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeModal();
+    }
+});
+
+// Close modal on backdrop click
+document.getElementById('imageModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeModal();
+    }
+});
+</script>
+{% endblock %}

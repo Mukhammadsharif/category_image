@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Загрузить изображения - {{ category.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">
+            <i class="fas fa-upload mr-2 text-green-600"></i>Загрузить изображения
+        </h1>
+        <p class="text-gray-600">Добавить изображения в категорию "{{ category.name }}"</p>
+    </div>
+
+    <!-- Navigation -->
+    <div class="mb-6">
+        <a href="{% url 'category_detail' category.pk %}" class="text-blue-600 hover:text-blue-800">
+            <i class="fas fa-arrow-left mr-1"></i>Назад к категории
+        </a>
+    </div>
+
+    <!-- Upload Form -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+
+            <div>
+                <label for="{{ form.images.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-images mr-1"></i>Выберите изображения
+                </label>
+                {{ form.images }}
+                <div class="mt-2 text-sm text-gray-500">
+                    <p>Поддерживаемые форматы: JPG, PNG, GIF, WebP</p>
+                    <p>Максимальный размер файла: 10 МБ</p>
+                    <p>Можно выбрать несколько файлов одновременно</p>
+                </div>
+                {% if form.images.errors %}
+                    <div class="mt-1 text-sm text-red-600">
+                        {% for error in form.images.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Preview Area -->
+            <div id="preview-area" class="hidden">
+                <h3 class="text-lg font-medium text-gray-900 mb-3">
+                    <i class="fas fa-eye mr-2"></i>Предварительный просмотр
+                </h3>
+                <div id="preview-grid" class="grid grid-cols-2 md:grid-cols-3 gap-4"></div>
+            </div>
+
+            <div class="flex space-x-4 pt-4">
+                <button type="submit" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-3 px-6 rounded-md font-medium transition duration-200">
+                    <i class="fas fa-upload mr-2"></i>Загрузить изображения
+                </button>
+                <a href="{% url 'category_detail' category.pk %}"
+                   class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 text-center py-3 px-6 rounded-md font-medium transition duration-200">
+                    <i class="fas fa-times mr-2"></i>Отмена
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tips -->
+    <div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <h3 class="text-lg font-medium text-blue-900 mb-2">
+            <i class="fas fa-lightbulb mr-2"></i>Советы по загрузке
+        </h3>
+        <ul class="text-sm text-blue-800 space-y-1">
+            <li>• Используйте качественные изображения для лучшего отображения</li>
+            <li>• Рекомендуемое разрешение: не менее 800x600 пикселей</li>
+            <li>• Изображения автоматически оптимизируются для веб-отображения</li>
+            <li>• Можно загружать до 10 изображений за раз</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('{{ form.images.id_for_label }}');
+    const previewArea = document.getElementById('preview-area');
+    const previewGrid = document.getElementById('preview-grid');
+
+    fileInput.addEventListener('change', function(e) {
+        const files = Array.from(e.target.files);
+
+        if (files.length > 0) {
+            previewArea.classList.remove('hidden');
+            previewGrid.innerHTML = '';
+
+            files.forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const div = document.createElement('div');
+                        div.className = 'relative bg-gray-200 rounded-lg overflow-hidden aspect-square';
+                        div.innerHTML = `
+                            <img src="${e.target.result}" alt="${file.name}"
+                                 class="w-full h-full object-cover">
+                            <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-50 text-white p-2 text-xs truncate">
+                                ${file.name}
+                            </div>
+                        `;
+                        previewGrid.appendChild(div);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        } else {
+            previewArea.classList.add('hidden');
+        }
+    });
+});
+</script>
+{% endblock %}
